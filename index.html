@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Botones en Circunferencia + Guardar en PDF</title>
+<style>
+:root{font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f4f6f8;margin:0;padding:20px}
+.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 6px 24px rgba(20,30,50,0.08);width:640px;max-width:96%}
+h1{font-size:18px;margin:0 0 12px;text-align:center}
+
+
+.circle-container{
+position: relative;
+width: 400px;
+height: 400px;
+margin: 0 auto 20px;
+border-radius: 50%;
+}
+.num-btn{
+position: absolute;
+width: 48px;
+height: 48px;
+line-height: 48px;
+text-align: center;
+border-radius: 50%;
+border: 2px solid #d1d7e0;
+background: #fff;
+cursor: pointer;
+font-weight: 600;
+transition: background 0.3s;
+}
+.num-btn.active{background:#2ecc71;color:#fff;border-color:transparent}
+
+
+.controls{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.btn-primary{padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700;background:#0b5cff;color:#fff}
+.btn-secondary{padding:10px 14px;border-radius:8px;border:2px solid #d1d7e0;background:#fff;cursor:pointer}
+.note{font-size:12px;color:#65748b;margin-top:12px;text-align:center}
+
+
+@media print{
+body{background:#fff}
+.card{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="card" id="pdf-area">
+<h1>Seleccione (1 al 30) y luego guarde en PDF</h1>
+
+
+<div class="circle-container" id="buttons-container"></div>
+
+
+<div class="controls">
+<button id="guardarPdf" class="btn-primary">Guardar en PDF</button>
+<button id="reset" class="btn-secondary">Restablecer selección</button>
+</div>
+
+
+<p class="note">Los botones están distribuidos como rebanadas de pizza alrededor de un círculo.</p>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-YcsIPa3x3n8f1t84V6gq0e1ZW9Jq3Zs0b0s3k4c9+8n0yqz9a1BM7q3g6v1Gq7u3p4bKqRkq7tQJ8xQvH7x2iw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+
+<script>
+const container = document.getElementById('buttons-container');
+const totalButtons = 30;
+const radius = 180; // radio del círculo
+const centerX = 200; // centro del contenedor
+const centerY = 200;
+
+
+for(let i=1;i<=totalButtons;i++){
+const angle = (2 * Math.PI / totalButtons) * (i-1);
+const x = centerX + radius * Math.cos(angle) - 24;
+const y = centerY + radius * Math.sin(angle) - 24;
+
+
+const b = document.createElement('button');
+b.className = 'num-btn';
+b.type = 'button';
+b.textContent = i;
+b.style.left = x + 'px';
+b.style.top = y + 'px';
+
+
+b.addEventListener('click', ()=>{
+b.classList.toggle('active');
+});
+container.appendChild(b);
+}
+
+
+const guardarBtn = document.getElementById('guardarPdf');
+guardarBtn.addEventListener('click', async () => {
+const element = document.getElementById('pdf-area');
+const opt = {
+margin: 10,
+filename: 'botones_circulo.pdf',
+image: { type: 'jpeg', quality: 0.98 },
+html2canvas: { scale: 2 },
+jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' }
+};
+try{
+await html2pdf().set(opt).from(element).save();
+}catch(err){
+alert('Error al generar el PDF: '+ err.message);
+}
+});
+
+
+document.getElementById('reset').addEventListener('click', ()=>{
+document.querySelectorAll('.num-btn.active').forEach(btn=>{
+btn.classList.remove('active');
+});
+});
+</script>
+</body>
+</html>
